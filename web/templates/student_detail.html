@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ student.full_name }} | Profil</title>
+
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css">
+
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f0f2f5; }
+    
+    /* Profil rasmiga zamonaviy effekt */
+    .profile-card {
+      border-radius: 15px;
+      overflow: hidden;
+      border: none;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      transition: transform 0.3s ease;
+    }
+    .profile-card:hover { transform: translateY(-5px); }
+
+    .main-profile-img {
+      width: 130px;
+      height: 130px;
+      object-fit: cover;
+      border: 5px solid #fff;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    /* Ma'lumotlar bloki uchun Glassmorphism uslubi */
+    .info-card {
+      border-radius: 15px;
+      border: none;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 32px rgba(31, 38, 135, 0.05);
+    }
+
+    .table thead th { border-top: none; color: #6c757d; font-weight: 500; text-transform: uppercase; font-size: 12px; }
+    .table td { vertical-align: middle; color: #2d3436; font-weight: 500; }
+    .info-icon { width: 35px; height: 35px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; margin-right: 12px; }
+    
+    /* Rangli teglarni boyitish */
+    .badge-custom { padding: 6px 12px; border-radius: 8px; font-weight: 600; }
+    .bg-soft-primary { background-color: #e3f2fd; color: #0d47a1; }
+    .bg-soft-success { background-color: #e8f5e9; color: #1b5e20; }
+    .bg-soft-danger { background-color: #ffebee; color: #b71c1c; }
+
+    .btn-back {
+      background: #fff;
+      border-radius: 10px;
+      border: 1px solid #dee2e6;
+      font-weight: 600;
+      color: #495057;
+      transition: all 0.2s;
+    }
+    .btn-back:hover { background: #f8f9fa; transform: translateX(-3px); }
+  </style>
+</head>
+<body class="hold-transition layout-top-nav">
+<div class="wrapper">
+
+  <div class="content-wrapper pt-4">
+    <div class="container">
+      
+      <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+          <a href="{{ request.referrer or '/' }}" class="btn btn-back">
+            <i class="fas fa-chevron-left mr-2"></i> Orqaga qaytish
+          </a>
+          <span class="text-muted">ID: <b>{{ student.student_id }}</b></span>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-lg-4">
+          <div class="card profile-card bg-white text-center p-4 mb-4">
+            <div class="position-relative">
+              <img src="{{ student.image_full or student.image or 'https://ui-avatars.com/api/?name=' + student.full_name }}" 
+                   class="rounded-circle main-profile-img mb-3">
+              <span class="badge badge-success position-absolute" style="bottom: 15px; right: 30%;">
+                <i class="fas fa-check-circle"></i>
+              </span>
+            </div>
+            <h4 class="font-weight-bold mb-1">{{ student.full_name }}</h4>
+            <p class="text-muted small mb-3">{{ student.department }}</p>
+            
+            <div class="d-flex justify-content-around border-top pt-3">
+              <div>
+                <h6 class="mb-0 font-weight-bold">{{ student.level }}-kurs</h6>
+                <small class="text-muted">Bosqich</small>
+              </div>
+              <div class="border-left"></div>
+              <div>
+                <h6 class="mb-0 font-weight-bold">{{ student.group_name }}</h6>
+                <small class="text-muted">Guruh</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="card info-card p-3">
+            <h6 class="font-weight-bold mb-3"><i class="fas fa-graduation-cap mr-2 text-primary"></i> Ta'lim holati</h6>
+            <div class="mb-2">
+              <small class="text-muted d-block">To'lov shakli:</small>
+              <span class="badge badge-custom {{ 'bg-soft-success' if 'grant' in student.payment_form.lower() else 'bg-soft-primary' }}">
+                {{ student.payment_form }}
+              </span>
+            </div>
+            <div>
+              <small class="text-muted d-block">Status:</small>
+              <span class="badge badge-custom {{ 'bg-soft-danger' if student.is_graduate else 'bg-soft-success' }}">
+                {{ 'Bitiruvchi' if student.is_graduate else 'Faol o\'quvchi' }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-8">
+          <div class="card info-card shadow-none">
+            <div class="card-header border-0 bg-transparent">
+              <h5 class="card-title font-weight-bold"><i class="fas fa-user-edit mr-2 text-info"></i> Shaxsiy va O'quv ma'lumotlar</h5>
+            </div>
+            <div class="card-body p-0">
+              <table class="table table-striped m-0">
+                <tbody>
+                  <tr>
+                    <td><div class="info-icon bg-soft-primary"><i class="fas fa-venus-mars"></i></div> Jinsi</td>
+                    <td class="text-right">
+                        {% if student.gender == 'Erkak' %}
+                            <span class="text-primary font-weight-bold">Erkak</span>
+                        {% else %}
+                            <span class="text-danger font-weight-bold">Ayol</span>
+                        {% endif %}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><div class="info-icon bg-soft-success"><i class="fas fa-birthday-cake"></i></div> Tug'ilgan sana</td>
+                    <td class="text-right text-muted">{{ student.birth_date | datetimeformat }}</td>
+                  </tr>
+                  <tr>
+                    <td><div class="info-icon bg-soft-primary"><i class="fas fa-microchip"></i></div> Mutaxassislik</td>
+                    <td class="text-right font-weight-bold">{{ student.specialty }}</td>
+                  </tr>
+                  <tr>
+                    <td><div class="info-icon bg-soft-primary"><i class="fas fa-layer-group"></i></div> Ta'lim turi</td>
+                    <td class="text-right">{{ student.education_type }}</td>
+                  </tr>
+                  <tr>
+                    <td><div class="info-icon bg-soft-success"><i class="fas fa-calendar-alt"></i></div> O'quv yili</td>
+                    <td class="text-right">{{ student.year }}</td>
+                  </tr>
+                  <tr>
+                    <td><div class="info-icon bg-soft-danger"><i class="fas fa-history"></i></div> Semestr</td>
+                    <td class="text-right"><span class="badge badge-pill badge-dark">{{ student.semester }}-semestr</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card info-card mt-4 bg-primary text-white">
+            <div class="card-body d-flex align-items-center justify-content-between">
+              <div>
+                <h5 class="mb-1 font-weight-bold">Talaba bilan bog'lanish</h5>
+                <p class="mb-0 small opacity-75">{{ student.email or 'Elektron pochta kiritilmagan' }}</p>
+              </div>
+              {% if student.email %}
+              <a href="mailto:{{ student.email }}" class="btn btn-light btn-sm shadow-sm font-weight-bold">
+                <i class="fas fa-paper-plane mr-1"></i> Email yuborish
+              </a>
+              {% endif %}
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.1/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>{% block title %}Statistika | HEMIS Talabalar Kontingenti{% endblock %}</title>
+  <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/admin-lte/2.4.18/css/AdminLTE.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/admin-lte/2.4.18/css/skins/skin-blue.min.css">
+
+  <style>
+    .table-bordered td, .table-bordered th { 
+        border: 1px solid #d2d6de !important; 
+        text-align: center; 
+        vertical-align: middle; 
+        font-size: 11px; 
+    }
+    .header-row { background-color: #3c8dbc; color: white; }
+    .sub-header { background-color: #f4f4f4; font-weight: bold; }
+    .shakl-section { border-left: 3px solid #00a65a; margin-bottom: 25px; padding-left: 10px; }
+    .shakl-title { 
+        background-color: #00a65a; color: white; padding: 4px 12px; 
+        display: inline-block; margin: 10px 0; border-radius: 4px; font-weight: bold; 
+    }
+    .stat-link { color: inherit; text-decoration: none; display: block; width: 100%; padding: 5px 0; transition: 0.2s; }
+    .stat-link:hover { background-color: rgba(60, 141, 188, 0.15); color: #3c8dbc; font-weight: bold; border-radius: 2px; }
+    .bg-grant { background-color: #e8f5e9 !important; }
+    .bg-contract { background-color: #fff3e0 !important; }
+    .bg-total { background-color: #e1f5fe !important; font-weight: bold; }
+    .group-name-cell { text-align: left !important; padding-left: 8px !important; font-weight: bold; }
+
+    /* Drag & Drop Styles */
+    #faculty-list .list-group-item { cursor: move; margin-bottom: 5px; border-radius: 4px; border-left: 5px solid #3c8dbc; }
+    #faculty-list .list-group-item:hover { background: #f9f9f9; }
+    .sortable-ghost { opacity: 0.4; background-color: #c8ebfb !important; }
+  </style>
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="hold-transition skin-blue sidebar-mini">
+<div class="wrapper">
+  
+  <!-- Header -->
+  <header class="main-header">
+    <a href="{{ url_for('index') }}" class="logo">
+      <span class="logo-mini"><b>H</b>ST</span>
+      <span class="logo-lg"><b>HEMIS</b> Statistika</span>
+    </a>
+    <nav class="navbar navbar-static-top" role="navigation">
+      <a href="#" class="sidebar-toggle" data-toggle="push-menu" role="button">
+        <span class="sr-only">Toggle navigation</span>
+      </a>
+      <div class="navbar-custom-menu">
+        <ul class="nav navbar-nav">
+          <li><a href="#"><i class="fa fa-calendar"></i> {{ selected_year }} yil</a></li>
+          <li><a href="{{ url_for('logout') }}" class="text-red"><i class="fa fa-sign-out"></i> Chiqish</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Sidebar -->
+  <aside class="main-sidebar">
+    <section class="sidebar">
+      <div class="user-panel">
+        <div class="pull-left image">
+          <i class="fa fa-user-circle fa-3x" style="color: #fff;"></i>
+        </div>
+        <div class="pull-left info">
+          <p>{{ current_user.id }}</p>
+          <a href="#"><i class="fa fa-circle text-success"></i> {{ current_user.role|upper }}</a>
+        </div>
+      </div>
+      <ul class="sidebar-menu" data-widget="tree">
+        <li class="header">ASOSIY MENYU</li>
+        <li class="active treeview">
+          <a href="#">
+            <i class="fa fa-university"></i> <span>OTM Kontingenti</span>
+            <span class="pull-right-container"><i class="fa fa-angle-left pull-right"></i></span>
+          </a>
+          <ul class="treeview-menu">
+            <li class="active"><a href="{{ url_for('index') }}"><i class="fa fa-circle-o"></i> Umumiy statistika</a></li>
+            {% if current_user.role == 'admin' %}
+            <li><a href="{{ url_for('manage_users') }}"><i class="fa fa-circle-o"></i> Foydalanuvchilar</a></li>
+            {% endif %}
+          </ul>
+        </li>
+      </ul>
+    </section>
+  </aside>
+
+  <!-- Content Wrapper -->
+  <div class="content-wrapper">
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/admin-lte/2.4.18/js/adminlte.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="content-header">
+  <h1>
+    <i class="fa fa-line-chart text-blue"></i> Talabalar Kontingenti
+    <small>{{ selected_year }} o'quv yili</small>
+  </h1>
+  <ol class="breadcrumb">
+    <form method="GET" class="form-inline">
+        <select name="year" onchange="this.form.submit()" class="form-control input-sm" style="height: 30px;">
+          {% for y in years %}
+            <option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>{{ y }} yil</option>
+          {% endfor %}
+        </select>
+        {% if settings.sync_enabled or current_user.role == 'admin' %}
+        <button type="button" onclick="startSync()" class="btn btn-sm btn-primary"><i class="fa fa-refresh"></i></button>
+        {% endif %}
+        {% if settings.excel_enabled or current_user.role == 'admin' %}
+        <a href="{{ url_for('export', year=selected_year) }}" class="btn btn-sm btn-success"><i class="fa fa-file-excel-o"></i></a>
+        {% endif %}
+    </form>
+  </ol>
+</section>
+
+<section class="content">
+  
+  {% if current_user.role == 'admin' %}
+  <div class="box box-default collapsed-box box-solid">
+    <div class="box-header with-border">
+      <h3 class="box-title"><i class="fa fa-arrows"></i> Fakultetlar tartibini o'zgartirish</h3>
+      <div class="box-tools pull-right">
+        <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-plus"></i></button>
+      </div>
+    </div>
+    <div class="box-body">
+      <div class="alert alert-info alert-dismissible">
+        <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
+        Fakultetlarni sichqoncha bilan surib kerakli tartibga keltiring va <b>"Saqlash"</b> tugmasini bosing.
+      </div>
+      <ul id="faculty-list" class="list-group">
+        {% for fakultet in report_data.keys() %}
+        <li class="list-group-item" data-name="{{ fakultet }}">
+          <i class="fa fa-bars text-gray"></i> &nbsp; {{ fakultet }}
+        </li>
+        {% endfor %}
+      </ul>
+      <button id="save-order" class="btn btn-primary btn-block">Ketma-ketlikni saqlash</button>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="row">
+    <div class="col-md-3 col-xs-6">
+      <div class="small-box bg-aqua">
+        <div class="inner"><h3 id="stat-total">{{ global_stats.total }}</h3><p>Jami Talabalar</p></div>
+        <div class="icon"><i class="fa fa-users"></i></div>
+      </div>
+    </div>
+    <div class="col-md-3 col-xs-6">
+      <div class="small-box bg-green">
+        <div class="inner"><h3 id="stat-grant">{{ global_stats.grant }}</h3><p>Davlat Granti</p></div>
+        <div class="icon"><i class="fa fa-graduation-cap"></i></div>
+      </div>
+    </div>
+    <div class="col-md-3 col-xs-6">
+      <div class="small-box bg-yellow">
+        <div class="inner"><h3 id="stat-contract">{{ global_stats.contract }}</h3><p>Kontrakt</p></div>
+        <div class="icon"><i class="fa fa-file-text"></i></div>
+      </div>
+    </div>
+    <div class="col-md-3 col-xs-6">
+      <div class="small-box bg-maroon">
+        <div class="inner">
+          <h3 id="stat-gender" style="font-size: 26px;">{{ global_stats.male }} / {{ global_stats.female }}</h3>
+          <p>Erkak / Ayol</p>
+        </div>
+        <div class="icon"><i class="fa fa-venus-mars"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-tabs-custom">
+    <ul class="nav nav-tabs">
+      {% for fakultet in report_data.keys() %}
+        <li class="{% if loop.first %}active{% endif %}">
+          <a href="#tab_{{ loop.index }}" data-toggle="tab">{{ fakultet }}</a>
+        </li>
+      {% endfor %}
+    </ul>
+    <div class="tab-content">
+      {% for fakultet, shakllar in report_data.items() %}
+        <div class="tab-pane {% if loop.first %}active{% endif %}" id="tab_{{ loop.index }}">
+          {% for shakl, kurslar in shakllar.items() %}
+            <div class="shakl-section">
+              <div class="shakl-title"><i class="fa fa-clock-o"></i> {{ shakl }}</div>
+              <div class="table-responsive no-padding">
+                <table class="table table-bordered">
+                    <thead>
+                      <tr class="header-row">
+                        {% for k_nomi in all_courses %}
+                          <th colspan="7" style="border-right: 2px solid #fff !important;">{{ k_nomi }}-kurs</th>
+                        {% endfor %}
+                      </tr>
+                      <tr class="sub-header">
+                        {% for k_nomi in all_courses %}
+                          <th>t/r</th><th>Guruh</th><th class="bg-total">Jami</th><th class="bg-grant">G</th><th class="bg-contract">K</th><th>O'</th><th style="border-right: 2px solid #ddd !important;">Q</th>
+                        {% endfor %}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% set ns = namespace(max=0) %}
+                      {% for k, g_list in kurslar.items() %}
+                        {% if g_list|length > ns.max %}{% set ns.max = g_list|length %}{% endif %}
+                      {% endfor %}
+                      {% for i in range(ns.max) %}
+                      <tr>
+                        {% for k_nomi in all_courses %}
+                          {% set g_list = kurslar.get(k_nomi, []) %}
+                          {% if i < g_list|length %}
+                            {% set g = g_list[i] %}
+                            <td>{{ i + 1 }}</td>
+                            <td class="group-name-cell"><a href="{{ url_for('group_detail', group_name=g.group_name) }}">{{ g.group_name }}</a></td>
+                            <td class="bg-total"><a href="{{ url_for('group_detail', group_name=g.group_name) }}" class="stat-link">{{ g.jami }}</a></td>
+                            <td class="bg-grant"><a href="{{ url_for('group_detail', group_name=g.group_name, type='grant') }}" class="stat-link text-green">{{ g.g_jami }}</a></td>
+                            <td class="bg-contract"><a href="{{ url_for('group_detail', group_name=g.group_name, type='contract') }}" class="stat-link text-yellow">{{ g.k_jami }}</a></td>
+                            <td><a href="{{ url_for('group_detail', group_name=g.group_name, gender='Erkak') }}" class="stat-link text-blue">{{ g.u_o }}</a></td>
+                            <td style="border-right: 2px solid #ddd !important;"><a href="{{ url_for('group_detail', group_name=g.group_name, gender='Ayol') }}" class="stat-link text-maroon">{{ g.u_q }}</a></td>
+                          {% else %}
+                            <td></td><td></td><td></td><td></td><td></td><td></td><td style="border-right: 2px solid #ddd !important;"></td>
+                          {% endif %}
+                        {% endfor %}
+                      </tr>
+                      {% endfor %}
+                    </tbody>
+                </table>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const facultyList = document.getElementById('faculty-list');
+if(facultyList) {
+    Sortable.create(facultyList, { animation: 150, ghostClass: 'sortable-ghost' });
+    document.getElementById('save-order').addEventListener('click', function() {
+        const order = [...facultyList.children].map(li => li.dataset.name);
+        fetch('{{ url_for("save_faculty_order_route") }}', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({order})
+        }).then(res => res.json()).then(data => {
+            if(data.success) { alert('✅ Tartib saqlandi!'); location.reload(); }
+        });
+    });
+}
+</script>
+
+<script>
+    // ... startSync funksiyasi kodi ...
+</script>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Userlarni boshqarish{% endblock %}
+
+{% block content %}
+<section class="content-header">
+    <h1>
+        Foydalanuvchilar 
+        <a href="{{ url_for('index') }}" class="btn btn-default btn-sm">Orqaga</a>
+    </h1>
+</section>
+
+<section class="content">
+    
+    <div class="box box-primary">
+        <div class="box-header with-border">
+            <h3 class="box-title">Yangi foydalanuvchi</h3>
+        </div>
+        <form method="POST">
+            <div class="box-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <input type="text" name="username" class="form-control" placeholder="Login" required>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="password" name="password" class="form-control" placeholder="Parol" required>
+                    </div>
+                    <div class="col-md-3">
+                        <select name="role" class="form-control">
+                            <option value="viewer">Viewer (Faqat ko'rish)</option>
+                            <option value="admin">Admin (To'liq ruxsat)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary btn-block">Qo'shish</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="box">
+        <div class="box-header">
+            <h3 class="box-title">Mavjud foydalanuvchilar</h3>
+        </div>
+        <div class="box-body no-padding">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Rol</th>
+                        <th>Harakat</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td>{{ u.username }}</td>
+                        <td>
+                            <span class="label {{ 'label-danger' if u.role=='admin' else 'label-info' }}">
+                                {{ u.role }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if u.username != 'admin' %}
+                            <a href="{{ url_for('delete_user', username=u.username) }}" 
+                               class="btn btn-xs btn-danger" 
+                               onclick="return confirm('Ochirilsinmi?')">
+                                <i class="fa fa-trash"></i> O'chirish
+                            </a>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}
